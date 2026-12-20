@@ -58,7 +58,7 @@ func parseChatMentions(message string) ([]chatMentionRef, error) {
 func (s *Server) searchChatMentions(w http.ResponseWriter, r *http.Request) {
 	kind, query := r.URL.Query().Get("kind"), strings.TrimSpace(r.URL.Query().Get("q"))
 	if (kind != "" && !db.ValidChatMentionKind(kind)) || utf8.RuneCountInString(query) > 200 {
-		writeErr(w, 400, "引用类型无效或搜索关键词超过 200 字")
+		writeErr(w, 400, "Tipo de referência inválido ou termo de busca com mais de 200 caracteres")
 		return
 	}
 	pg := s.pg(w)
@@ -100,7 +100,7 @@ func composeChatMentionMessage(pg *db.DB, message string) (string, error) {
 		return message, err
 	}
 	if pg == nil {
-		return "", errors.New("引用数据暂不可用")
+		return "", errors.New("Os dados referenciados ainda não estão disponíveis")
 	}
 	var b strings.Builder
 	b.WriteString(message)

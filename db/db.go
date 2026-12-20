@@ -174,28 +174,28 @@ func intp(v int) *int { return &v }
 // 注：planner/worker/mainagent/auto 的交互式 shell 默认由下方 interactive_shell_default_v1
 // 块统一置 true（尊重后续 toggle）；这里的 interactiveShell 只给需要「建行即默认开」的新 agent。
 var builtinAgents = []builtinAgent{
-	{"goals", "目标拆解", "goals", "把渗透任务目标拆解成若干独立、可验证的子目标。", []promptVar{
-		{"EngagementDescription", "任务描述（测试对象/背景）", "测试 example.com 站点", "exploration"},
+	{"goals", "Decomposição de metas", "goals", "Decompõe o objetivo do teste de intrusão em submetas independentes e verificáveis.", []promptVar{
+		{"EngagementDescription", "Descrição da tarefa (alvo/contexto do teste)", "Testar o site example.com", "exploration"},
 		// Now 是全局 runtime 变量(见 server.globalPromptVars),不再在各 agent 目录里
 		// 重复定义,否则 withGlobalVars 追加时会与全局项撞名。
 	}, false, nil},
-	{"planner", "规划", "planner", "读取态势、判定目标，只在确有未覆盖的新方向时补充探索意图（每任务一个规划循环）。", []promptVar{
-		{"Goal", "任务总目标", "拿下 example.com 的管理员权限", "exploration"},
-		{"AssetSummary", "资产计数/类型分布摘要(可选)", "domain:3 ip:5 site:2", "distilled"},
+	{"planner", "Planejamento", "planner", "Lê a situação atual, avalia as metas e só acrescenta novas intenções de exploração quando há uma direção realmente não coberta (um ciclo de planejamento por tarefa).", []promptVar{
+		{"Goal", "Objetivo geral da tarefa", "Obter acesso de administrador em example.com", "exploration"},
+		{"AssetSummary", "Resumo da contagem/distribuição de tipos de ativos (opcional)", "domain:3 ip:5 site:2", "distilled"},
 	}, false, nil},
-	{"mainagent", "主", "main", "人机接口：观察进展，把人的意图落成 hint 或高优先级意图。", []promptVar{
-		{"Goal", "当前任务目标", "拿下 example.com 的管理员权限", "exploration"},
-		{"AssetSummary", "开局态势摘要(可选)", "domain:3 ip:5", "distilled"},
-		{"FindingsSummary", "已确认漏洞摘要(可选)", "high:1 medium:2", "distilled"},
+	{"mainagent", "Principal", "main", "Interface humano-máquina: observa o progresso e transforma a intenção do operador em dica (hint) ou intenção de alta prioridade.", []promptVar{
+		{"Goal", "Objetivo atual da tarefa", "Obter acesso de administrador em example.com", "exploration"},
+		{"AssetSummary", "Resumo da situação inicial (opcional)", "domain:3 ip:5", "distilled"},
+		{"FindingsSummary", "Resumo das vulnerabilidades já confirmadas (opcional)", "high:1 medium:2", "distilled"},
 	}, false, nil},
-	{"worker", "执行", "worker", "领取一条意图执行，把发现的事实/漏洞写回知识图谱后停止。", []promptVar{
-		{"ProxyAddr", "记录代理地址(驱动 if 双文案)", "127.0.0.1:8080", "runtime"},
-		{"WorkerName", "worker 自我标识(可选)", "worker-1", "runtime"},
+	{"worker", "Execução", "worker", "Recebe uma intenção, executa, grava os fatos/vulnerabilidades encontrados no grafo de conhecimento e encerra.", []promptVar{
+		{"ProxyAddr", "Endereço do proxy de captura (define o texto condicional)", "127.0.0.1:8080", "runtime"},
+		{"WorkerName", "Identificação própria do worker (opcional)", "worker-1", "runtime"},
 	}, false, nil},
-	// Auto:内置「平台操作」agent。不参与渗透编排循环,经对话页驱动,用工具操作平台。
-	{"auto", "Auto", "assistant", "平台操作助手：用工具管理任务(建/看/暂停/给提示)与资产，并可创建/修改 skill、自定义工具、MCP。", nil, false, nil},
-	// 渗透测试:内置「独立渗透」agent。经对话页驱动,一人从侦察到收尾走完整条渗透链,自己规划自己执行自己验证。默认开启交互式 shell。
-	{"pentest", "渗透测试", "assistant", "独立渗透 agent：一人从侦察→找攻击面→深入利用→验证→收尾走完整条链，自己规划、自己执行、自己对抗式验证。", nil, true, intp(0)},
+	// Auto: agente embutido de "operação da plataforma". Não participa do loop de orquestração do pentest, é acionado pela página de conversa, opera a plataforma com ferramentas.
+	{"auto", "Auto", "assistant", "Assistente de operação da plataforma: usa ferramentas para gerenciar tarefas (criar/ver/pausar/dar dicas) e ativos, e pode criar/editar skills, ferramentas personalizadas e MCP.", nil, false, nil},
+	// Teste de intrusão: agente embutido de "intrusão independente". Acionado pela página de conversa, percorre sozinho toda a cadeia de reconhecimento até o fechamento. Shell interativo ligado por padrão.
+	{"pentest", "Teste de intrusão", "assistant", "Agente de intrusão independente: sozinho percorre toda a cadeia — reconhecimento → superfície de ataque → exploração → validação → encerramento —, planejando, executando e validando de forma adversarial por conta própria.", nil, true, intp(0)},
 }
 
 // seedBuiltins inserts the fixed built-in agents and their variable catalog (idempotent).
